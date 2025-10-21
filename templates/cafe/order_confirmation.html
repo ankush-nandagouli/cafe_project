@@ -1,0 +1,197 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order Confirmed - Cafe Delights{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto px-4 py-16 text-center">
+    <!-- Success Animation -->
+    <div class="fade-in mb-8">
+        <div class="w-24 h-24 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fas fa-check text-4xl text-green-600"></i>
+        </div>
+
+        <h1 class="text-4xl font-bold text-gray-800 mb-4">Order Confirmed!</h1>
+        <p class="text-xl text-gray-600 mb-2">Thank you for your order, {{ user.get_full_name|default:user.username }}!</p>
+        <p class="text-gray-500">Your order has been received and is being prepared.</p>
+    </div>
+
+    <!-- Order Details -->
+    <div class="bg-white rounded-2xl shadow-xl p-8 mb-8 fade-in" style="animation-delay: 0.2s;">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-center">
+            <div>
+                <div class="text-2xl font-bold text-primary mb-2">#{{ order.id }}</div>
+                <div class="text-gray-600">Order Number</div>
+            </div>
+            <div>
+                <div class="text-2xl font-bold text-primary mb-2">₹{{ order.total_amount }}</div>
+                <div class="text-gray-600">Total Amount</div>
+            </div>
+            <div>
+                <div class="text-2xl font-bold text-primary mb-2">
+                    {% if order.status == 'pending' %}
+                    <span class="text-yellow-600">Pending</span>
+                    {% elif order.status == 'confirmed' %}
+                    <span class="text-blue-600">Confirmed</span>
+                    {% elif order.status == 'preparing' %}
+                    <span class="text-orange-600">Preparing</span>
+                    {% else %}
+                    <span class="text-green-600">{{ order.status|title }}</span>
+                    {% endif %}
+                </div>
+                <div class="text-gray-600">Status</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Steps -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12">
+        <div class="bg-white rounded-xl p-6 shadow-lg fade-in" style="animation-delay: 0.3s;">
+            <div class="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-phone text-blue-600"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800 mb-2">Stay Available</h3>
+            <p class="text-gray-600 text-sm">Keep your phone nearby for delivery updates</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-lg fade-in" style="animation-delay: 0.4s;">
+            <div class="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-money-bill-wave text-green-600"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800 mb-2">Cash Ready</h3>
+            <p class="text-gray-600 text-sm">Have ₹{{ order.total_amount|floatformat:2 }} ready for payment</p>
+        </div>
+
+        <div class="bg-white rounded-xl p-6 shadow-lg fade-in" style="animation-delay: 0.5s;">
+            <div class="w-12 h-12 bg-purple-100 rounded-lg flex items-center justify-center mx-auto mb-4">
+                <i class="fas fa-clock text-purple-600"></i>
+            </div>
+            <h3 class="font-semibold text-gray-800 mb-2">Estimated Time</h3>
+            <p class="text-gray-600 text-sm">30-45 minutes delivery</p>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="flex flex-col sm:flex-row gap-4 justify-center fade-in" style="animation-delay: 0.6s;">
+        <a href="{% url 'order_history' %}"
+           class="bg-primary hover:bg-secondary text-white px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105">
+            <i class="fas fa-list mr-2"></i>View Order History
+        </a>
+        <a href="{% url 'menu' %}"
+           class="bg-gray-200 hover:bg-gray-300 text-gray-700 px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105">
+            <i class="fas fa-utensils mr-2"></i>Order More
+        </a>
+        <a href="{% url 'home' %}"
+           class="border border-gray-300 hover:bg-gray-50 text-gray-700 px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105">
+            <i class="fas fa-home mr-2"></i>Back to Home
+        </a>
+    </div>
+
+    <!-- Support Info -->
+    <div class="mt-12 p-6 bg-gray-50 rounded-xl fade-in" style="animation-delay: 0.7s;">
+        <h3 class="font-semibold text-gray-800 mb-2">Need Help?</h3>
+        <p class="text-gray-600 mb-4">Our customer service team is here to assist you</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+            <div class="flex items-center text-gray-600">
+                <i class="fas fa-phone mr-2"></i>
+                <span>+1 (234) 567-8900</span>
+            </div>
+            <div class="flex items-center text-gray-600">
+                <i class="fas fa-envelope mr-2"></i>
+                <span>support@cafedelights.com</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.fade-in {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: all 0.6s ease-out;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+@keyframes bounce {
+    0%, 20%, 50%, 80%, 100% {
+        transform: translateY(0);
+    }
+    40% {
+        transform: translateY(-10px);
+    }
+    60% {
+        transform: translateY(-5px);
+    }
+}
+
+.animate-bounce {
+    animation: bounce 2s infinite;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fade in animation
+    const fadeElements = document.querySelectorAll('.fade-in');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    fadeElements.forEach(element => {
+        observer.observe(element);
+    });
+
+    // Confetti effect (simplified)
+    const confetti = () => {
+        const confettiCount = 50;
+        const confettiContainer = document.createElement('div');
+        confettiContainer.style.position = 'fixed';
+        confettiContainer.style.top = '0';
+        confettiContainer.style.left = '0';
+        confettiStyle.width = '100%';
+        confettiContainer.style.height = '100%';
+        confettiContainer.style.pointerEvents = 'none';
+        confettiContainer.style.zIndex = '9999';
+        document.body.appendChild(confettiContainer);
+
+        for (let i = 0; i < confettiCount; i++) {
+            const confetti = document.createElement('div');
+            confetti.innerHTML = '🎉';
+            confetti.style.position = 'absolute';
+            confetti.style.fontSize = '20px';
+            confetti.style.left = Math.random() * 100 + 'vw';
+            confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+            confettiContainer.appendChild(confetti);
+        }
+
+        setTimeout(() => {
+            document.body.removeChild(confettiContainer);
+        }, 3000);
+    };
+
+    // Trigger confetti on page load
+    setTimeout(confetti, 500);
+
+    // Add CSS for confetti animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+});
+</script>
+{% endblock %}

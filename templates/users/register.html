@@ -1,0 +1,291 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}Register - Cafe Delights{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gray-50 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div class="sm:mx-auto sm:w-full sm:max-w-md fade-in">
+        <div class="text-center">
+            <i class="fas fa-mug-hot text-4xl text-primary mb-4"></i>
+            <h2 class="text-3xl font-bold text-gray-900">Create your account</h2>
+            <p class="mt-2 text-gray-600">Join Cafe Delights and start ordering your favorite foods</p>
+        </div>
+    </div>
+
+    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md fade-in" style="animation-delay: 0.1s;">
+        <div class="bg-white py-8 px-4 shadow-xl sm:rounded-lg sm:px-10">
+            <form class="space-y-6" method="POST">
+                {% csrf_token %}
+
+                <!-- Username -->
+                <div>
+                    <label for="id_username" class="block text-sm font-medium text-gray-700">Username</label>
+                    <div class="mt-1">
+                        {{ form.username }}
+                        {% if form.username.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {% for error in form.username.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Email -->
+                <div>
+                    <label for="id_email" class="block text-sm font-medium text-gray-700">Email address</label>
+                    <div class="mt-1">
+                        {{ form.email }}
+                        {% if form.email.errors %}
+                        <div class="mt-1 text-sm text-red-600">
+                            {% for error in form.email.errors %}
+                            <p>{{ error }}</p>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Name Fields -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="id_first_name" class="block text-sm font-medium text-gray-700">First name</label>
+                        <div class="mt-1">
+                            {{ form.first_name }}
+                        </div>
+                    </div>
+                    <div>
+                        <label for="id_last_name" class="block text-sm font-medium text-gray-700">Last name</label>
+                        <div class="mt-1">
+                            {{ form.last_name }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Phone Number -->
+                <div>
+                    <label for="id_phone_number" class="block text-sm font-medium text-gray-700">Phone number</label>
+                    <div class="mt-1">
+                        {{ form.phone_number }}
+                    </div>
+                </div>
+
+                <!-- Address -->
+                <div>
+                    <label for="id_address" class="block text-sm font-medium text-gray-700">Delivery address</label>
+                    <div class="mt-1">
+                        {{ form.address }}
+                    </div>
+                </div>
+
+                <!-- Password Fields -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                        <label for="id_password1" class="block text-sm font-medium text-gray-700">Password</label>
+                        <div class="mt-1">
+                            {{ form.password1 }}
+                        </div>
+                    </div>
+                    <div>
+                        <label for="id_password2" class="block text-sm font-medium text-gray-700">Confirm password</label>
+                        <div class="mt-1">
+                            {{ form.password2 }}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Password Help Text -->
+                {% if form.password1.help_text %}
+                <div class="text-sm text-gray-500 bg-gray-50 p-3 rounded-lg">
+                    {{ form.password1.help_text }}
+                </div>
+                {% endif %}
+
+                <!-- Form Errors -->
+                {% if form.non_field_errors %}
+                <div class="bg-red-50 border border-red-200 rounded-lg p-4">
+                    <div class="flex">
+                        <div class="flex-shrink-0">
+                            <i class="fas fa-exclamation-circle text-red-400"></i>
+                        </div>
+                        <div class="ml-3">
+                            <h3 class="text-sm font-medium text-red-800">
+                                Please correct the errors below
+                            </h3>
+                            <div class="mt-2 text-sm text-red-700">
+                                <ul class="list-disc list-inside">
+                                    {% for error in form.non_field_errors %}
+                                    <li>{{ error }}</li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- Submit Button -->
+                <div>
+                    <button type="submit"
+                            class="w-full flex justify-center py-3 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-primary hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-300 transform hover:scale-105">
+                        <i class="fas fa-user-plus mr-2"></i>
+                        Create account
+                    </button>
+                </div>
+            </form>
+
+            <div class="mt-6">
+                <div class="relative">
+                    <div class="absolute inset-0 flex items-center">
+                        <div class="w-full border-t border-gray-300"></div>
+                    </div>
+                    <div class="relative flex justify-center text-sm">
+                        <span class="px-2 bg-white text-gray-500">Already have an account?</span>
+                    </div>
+                </div>
+
+                <div class="mt-6">
+                    <a href="{% url 'login' %}"
+                       class="w-full flex justify-center py-3 px-4 border border-gray-300 rounded-md shadow-sm text-sm font-medium text-gray-700 bg-white hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary transition duration-300">
+                        <i class="fas fa-sign-in-alt mr-2"></i>
+                        Sign in to your account
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease-out;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* Style form inputs */
+input, textarea {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 0.375rem;
+    font-size: 0.875rem;
+}
+
+input:focus, textarea:focus {
+    outline: none;
+    ring: 2px;
+    ring-color: #8B4513;
+    border-color: #8B4513;
+}
+
+/* Error styling */
+input:invalid, textarea:invalid {
+    border-color: #f87171;
+}
+
+.helptext {
+    font-size: 0.75rem;
+    color: #6b7280;
+    margin-top: 0.25rem;
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fade in animation
+    const fadeElements = document.querySelectorAll('.fade-in');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    fadeElements.forEach(element => {
+        observer.observe(element);
+    });
+
+    // Real-time form validation
+    const inputs = document.querySelectorAll('input, textarea');
+    inputs.forEach(input => {
+        input.addEventListener('blur', function() {
+            validateField(this);
+        });
+
+        input.addEventListener('input', function() {
+            if (this.classList.contains('border-red-300')) {
+                validateField(this);
+            }
+        });
+    });
+
+    function validateField(field) {
+        if (!field.value.trim() && field.required) {
+            field.classList.add('border-red-300');
+            field.classList.remove('border-gray-300');
+        } else {
+            field.classList.remove('border-red-300');
+            field.classList.add('border-gray-300');
+        }
+    }
+
+    // Password strength indicator
+    const password1 = document.getElementById('id_password1');
+    if (password1) {
+        password1.addEventListener('input', function() {
+            const strengthIndicator = document.getElementById('password-strength');
+            if (!strengthIndicator) {
+                createPasswordStrengthIndicator();
+            }
+            updatePasswordStrength(this.value);
+        });
+    }
+
+    function createPasswordStrengthIndicator() {
+        const indicator = document.createElement('div');
+        indicator.id = 'password-strength';
+        indicator.className = 'mt-2 text-sm';
+        password1.parentNode.appendChild(indicator);
+    }
+
+    function updatePasswordStrength(password) {
+        const indicator = document.getElementById('password-strength');
+        if (!indicator) return;
+
+        let strength = 0;
+        let feedback = '';
+
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/\d/)) strength++;
+        if (password.match(/[^a-zA-Z\d]/)) strength++;
+
+        switch(strength) {
+            case 0:
+            case 1:
+                feedback = '<span class="text-red-600">Weak password</span>';
+                break;
+            case 2:
+                feedback = '<span class="text-yellow-600">Medium password</span>';
+                break;
+            case 3:
+            case 4:
+                feedback = '<span class="text-green-600">Strong password</span>';
+                break;
+        }
+
+        indicator.innerHTML = feedback;
+    }
+});
+</script>
+{% endblock %}

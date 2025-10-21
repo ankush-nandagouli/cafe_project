@@ -1,0 +1,232 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Shopping Cart - Cafe Delights{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-8 fade-in">Shopping Cart</h1>
+
+    {% if cart_items %}
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Cart Items -->
+        <div class="lg:col-span-2 fade-in" style="animation-delay: 0.1s;">
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-800">Your Items ({{ cart_items|length }})</h2>
+                    <a href="{% url 'menu' %}" class="text-primary hover:text-secondary transition duration-300">
+                        Continue Shopping
+                    </a>
+                </div>
+
+                <div class="space-y-4">
+                    {% for item in cart_items %}
+                    <div class="flex items-center space-x-4 p-4 bg-gray-50 rounded-lg transition duration-300 hover:bg-gray-100 cart-item">
+                        <!-- Item Image -->
+                        <div class="flex-shrink-0 w-20 h-20 bg-gray-200 rounded-lg flex items-center justify-center">
+                            {% if item.image %}
+                            <img src="{{ item.image }}" alt="{{ item.name }}" class="w-full h-full object-cover rounded-lg">
+                            {% else %}
+                            <i class="fas fa-image text-xl text-gray-400"></i>
+                            {% endif %}
+                        </div>
+
+                        <!-- Item Details -->
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">{{ item.name }}</h3>
+                            <p class="text-primary font-semibold">₹{{ item.price }}</p>
+                        </div>
+
+                        <!-- Quantity Controls -->
+                        <div class="flex items-center space-x-2">
+                            <form method="POST" action="{% url 'update_cart' item.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="decrement">
+                                <button type="submit"
+                                        class="w-8 h-8 bg-gray-200 hover:bg-gray-300 rounded-full flex items-center justify-center transition duration-300 quantity-btn">
+                                    <i class="fas fa-minus text-sm"></i>
+                                </button>
+                            </form>
+
+                            <span class="w-12 text-center font-semibold quantity-display">{{ item.quantity }}</span>
+
+                            <form method="POST" action="{% url 'update_cart' item.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="increment">
+                                <button type="submit"
+                                        class="w-8 h-8 bg-primary hover:bg-secondary text-white rounded-full flex items-center justify-center transition duration-300 quantity-btn">
+                                    <i class="fas fa-plus text-sm"></i>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Item Total -->
+                        <div class="text-right">
+                            <p class="font-semibold text-gray-800">₹{{ item.total|floatformat:2 }}</p>
+                        </div>
+
+                        <!-- Remove Button -->
+                        <form method="POST" action="{% url 'update_cart' item.id %}" class="flex-shrink-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="remove">
+                            <button type="submit"
+                                    class="text-red-500 hover:text-red-700 transition duration-300 remove-btn">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </form>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Order Summary -->
+        <div class="fade-in" style="animation-delay: 0.2s;">
+            <div class="bg-white rounded-2xl shadow-xl p-6 sticky top-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-6">Order Summary</h2>
+
+                <div class="space-y-3 mb-6">
+                    <div class="flex justify-between text-gray-600">
+                        <span>Subtotal</span>
+                        <span>₹{{ total|floatformat:2 }}</span>
+                    </div>
+                    <div class="flex justify-between text-gray-600">
+                        <span>Delivery Fee</span>
+                        <span>₹0</span>
+                    </div>
+                    <hr class="my-4">
+                    <div class="flex justify-between text-lg font-bold text-gray-800">
+                        <span>Total</span>
+                        <span>₹{{ total|add:0|floatformat:2 }}</span>
+                    </div>
+                </div>
+
+                <!-- Payment Info -->
+                <div class="bg-yellow-50 border border-yellow-200 rounded-lg p-4 mb-6">
+                    <div class="flex items-center mb-2">
+                        <i class="fas fa-money-bill-wave text-yellow-600 mr-2"></i>
+                        <span class="font-semibold text-yellow-800">Cash on Delivery</span>
+                    </div>
+                    <p class="text-yellow-700 text-sm">Pay when you receive your order</p>
+                </div>
+
+                <!-- Checkout Button -->
+                <a href="{% url 'checkout' %}"
+                   class="w-full bg-primary hover:bg-secondary text-white py-4 px-6 rounded-lg font-semibold text-lg transition duration-300 transform hover:scale-105 flex items-center justify-center mb-4">
+                    <i class="fas fa-shopping-bag mr-3"></i>
+                    Proceed to Checkout
+                </a>
+
+                <!-- Security Badge -->
+                <div class="text-center text-sm text-gray-500">
+                    <i class="fas fa-lock mr-1"></i>
+                    Secure checkout
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Empty Cart State (Hidden) -->
+    {% else %}
+    <div class="text-center py-16 fade-in">
+        <div class="max-w-md mx-auto">
+            <i class="fas fa-shopping-cart text-6xl text-gray-300 mb-6"></i>
+            <h2 class="text-2xl font-bold text-gray-600 mb-4">Your cart is empty</h2>
+            <p class="text-gray-500 mb-8">Looks like you haven't added any items to your cart yet.</p>
+            <a href="{% url 'menu' %}"
+               class="bg-primary hover:bg-secondary text-white px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105 inline-block">
+                Start Shopping
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease-out;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.cart-item {
+    animation: slideIn 0.5s ease-out;
+}
+
+@keyframes slideIn {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fade in animation
+    const fadeElements = document.querySelectorAll('.fade-in');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    fadeElements.forEach(element => {
+        observer.observe(element);
+    });
+
+    // Quantity button animations
+    const quantityButtons = document.querySelectorAll('.quantity-btn');
+    const removeButtons = document.querySelectorAll('.remove-btn');
+
+    quantityButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            const form = this.closest('form');
+            const cartItem = this.closest('.cart-item');
+
+            // Add click animation
+            this.style.transform = 'scale(0.9)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+
+            // For AJAX implementation (future enhancement)
+            if (form && this.type === 'submit') {
+                // Form will submit normally
+            }
+        });
+    });
+
+    removeButtons.forEach(button => {
+        button.addEventListener('click', function(e) {
+            if (!confirm('Are you sure you want to remove this item from your cart?')) {
+                e.preventDefault();
+                return;
+            }
+
+            const cartItem = this.closest('.cart-item');
+            if (cartItem) {
+                cartItem.style.animation = 'slideIn 0.3s ease-out reverse';
+                setTimeout(() => {
+                    // Form will submit and remove item
+                }, 200);
+            }
+        });
+    });
+});
+
+// Custom template filter for multiplication (you'll need to add this in your templatetags)
+</script>
+{% endblock %}

@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Order History - Cafe Delights{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-4 py-8">
+    <h1 class="text-4xl font-bold text-gray-800 mb-2 fade-in">Order History</h1>
+    <p class="text-gray-600 mb-8 fade-in" style="animation-delay: 0.1s;">Track your previous orders and their status</p>
+
+    {% if orders %}
+    <div class="space-y-6">
+        {% for order in orders %}
+        <div class="bg-white rounded-2xl shadow-xl overflow-hidden fade-in order-card">
+            <!-- Order Header -->
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+                    <div>
+                        <h3 class="text-lg font-semibold text-gray-800">Order #{{ order.id }}</h3>
+                        <p class="text-gray-600 text-sm">{{ order.created_at|date:"F d, Y g:i A" }}</p>
+                    </div>
+                    <div class="flex items-center space-x-4 mt-2 md:mt-0">
+                        <span class="px-3 py-1 rounded-full text-sm font-semibold
+                            {% if order.status == 'completed' %}bg-green-100 text-green-800
+                            {% elif order.status == 'pending' %}bg-yellow-100 text-yellow-800
+                            {% elif order.status == 'preparing' %}bg-blue-100 text-blue-800
+                            {% elif order.status == 'cancelled' %}bg-red-100 text-red-800
+                            {% else %}bg-gray-100 text-gray-800{% endif %}">
+                            {{ order.get_status_display }}
+                        </span>
+                        <span class="text-lg font-bold text-primary">₹{{ order.total_amount }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Items -->
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Items List -->
+                    <div>
+                        <h4 class="font-semibold text-gray-800 mb-4">Items Ordered</h4>
+                        <div class="space-y-3">
+                            {% for order_item in order.orderitem_set.all %}
+                            <div class="flex items-center space-x-3">
+                                <div class="flex-shrink-0 w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center">
+                                    {% if order_item.food_item.image %}
+                                    <img src="{{ order_item.food_item.image.url }}"
+                                         alt="{{ order_item.food_item.name }}"
+                                         class="w-full h-full object-cover rounded-lg">
+                                    {% else %}
+                                    <i class="fas fa-image text-gray-400"></i>
+                                    {% endif %}
+                                </div>
+                                <div class="flex-1">
+                                    <h5 class="font-medium text-gray-800">{{ order_item.food_item.name }}</h5>
+                                    <p class="text-gray-600 text-sm">Qty: {{ order_item.quantity }} × ₹{{ order_item.price }}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="font-semibold text-gray-800">₹{{ order_item.get_total_price|floatformat:2 }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Order Details -->
+                    <div>
+                        <h4 class="font-semibold text-gray-800 mb-4">Order Details</h4>
+                        <div class="space-y-2 text-sm">
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Order Date:</span>
+                                <span class="text-gray-800">{{ order.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Items:</span>
+                                <span class="text-gray-800">{{ order.orderitem_set.count }}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Payment Method:</span>
+                                <span class="text-gray-800">Cash on Delivery</span>
+                            </div>
+                            {% if order.special_instructions %}
+                            <div class="flex justify-between">
+                                <span class="text-gray-600">Instructions:</span>
+                                <span class="text-gray-800 text-right">{{ order.special_instructions }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="mt-6 flex space-x-3">
+                            <button class="flex-1 bg-primary hover:bg-secondary text-white py-2 px-4 rounded-lg transition duration-300 text-sm">
+                                <i class="fas fa-redo mr-2"></i>Reorder
+                            </button>
+                            <button class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 py-2 px-4 rounded-lg transition duration-300 text-sm">
+                                <i class="fas fa-question-circle mr-2"></i>Help
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Order Timeline -->
+            <div class="bg-gray-50 px-6 py-4 border-t border-gray-200">
+                <h4 class="font-semibold text-gray-800 mb-3">Order Timeline</h4>
+                <div class="flex items-center justify-between text-sm">
+                    <div class="text-center">
+                        <div class="w-3 h-3 bg-green-500 rounded-full mx-auto mb-1"></div>
+                        <span class="text-gray-600">Ordered</span>
+                        <div class="text-xs text-gray-500">{{ order.created_at|date:"g:i A" }}</div>
+                    </div>
+                    <div class="flex-1 h-1 bg-gray-300 mx-2"></div>
+                    <div class="text-center">
+                        <div class="w-3 h-3 {% if order.status != 'pending' %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full mx-auto mb-1"></div>
+                        <span class="text-gray-600">Confirmed</span>
+                    </div>
+                    <div class="flex-1 h-1 bg-gray-300 mx-2"></div>
+                    <div class="text-center">
+                        <div class="w-3 h-3 {% if order.status in 'preparing,ready,completed' %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full mx-auto mb-1"></div>
+                        <span class="text-gray-600">Preparing</span>
+                    </div>
+                    <div class="flex-1 h-1 bg-gray-300 mx-2"></div>
+                    <div class="text-center">
+                        <div class="w-3 h-3 {% if order.status in 'ready,completed' %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full mx-auto mb-1"></div>
+                        <span class="text-gray-600">Ready</span>
+                    </div>
+                    <div class="flex-1 h-1 bg-gray-300 mx-2"></div>
+                    <div class="text-center">
+                        <div class="w-3 h-3 {% if order.status == 'completed' %}bg-green-500{% else %}bg-gray-300{% endif %} rounded-full mx-auto mb-1"></div>
+                        <span class="text-gray-600">Delivered</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Pagination (for future implementation) -->
+    <div class="mt-12 flex justify-center fade-in">
+        <nav class="flex items-center space-x-2">
+            <button class="w-10 h-10 bg-gray-200 hover:bg-gray-300 rounded-lg transition duration-300">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button class="w-10 h-10 bg-primary text-white rounded-lg transition duration-300">1</button>
+            <button class="w-10 h-10 bg-gray-200 hover:bg-gray-300 rounded-lg transition duration-300">2</button>
+            <button class="w-10 h-10 bg-gray-200 hover:bg-gray-300 rounded-lg transition duration-300">3</button>
+            <button class="w-10 h-10 bg-gray-200 hover:bg-gray-300 rounded-lg transition duration-300">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </nav>
+    </div>
+
+    {% else %}
+    <!-- Empty State -->
+    <div class="text-center py-16 fade-in">
+        <div class="max-w-md mx-auto">
+            <i class="fas fa-shopping-bag text-6xl text-gray-300 mb-6"></i>
+            <h2 class="text-2xl font-bold text-gray-600 mb-4">No orders yet</h2>
+            <p class="text-gray-500 mb-8">You haven't placed any orders with us yet. Start exploring our menu!</p>
+            <a href="{% url 'menu' %}"
+               class="bg-primary hover:bg-secondary text-white px-8 py-3 rounded-lg font-semibold transition duration-300 transform hover:scale-105 inline-block">
+                Start Your First Order
+            </a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+
+<style>
+.fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: all 0.6s ease-out;
+}
+
+.fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.order-card {
+    animation: slideInUp 0.5s ease-out;
+}
+
+@keyframes slideInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Fade in animation
+    const fadeElements = document.querySelectorAll('.fade-in, .order-card');
+
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+            }
+        });
+    }, { threshold: 0.1 });
+
+    fadeElements.forEach(element => {
+        observer.observe(element);
+    });
+
+    // Reorder functionality
+    const reorderButtons = document.querySelectorAll('button:contains("Reorder")');
+    reorderButtons.forEach(button => {
+        button.addEventListener('click', function() {
+            const orderCard = this.closest('.order-card');
+            const orderId = orderCard.querySelector('h3').textContent.replace('Order #', '');
+
+            // Show loading state
+            const originalText = this.innerHTML;
+            this.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Adding to Cart...';
+            this.disabled = true;
+
+            // Simulate API call
+            setTimeout(() => {
+                this.innerHTML = '<i class="fas fa-check mr-2"></i>Added to Cart!';
+                setTimeout(() => {
+                    this.innerHTML = originalText;
+                    this.disabled = false;
+
+                    // Redirect to cart page
+                    window.location.href = "{% url 'view_cart' %}";
+                }, 1000);
+            }, 1500);
+        });
+    });
+});
+</script>
+{% endblock %}
